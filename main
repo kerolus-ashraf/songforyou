@@ -189,6 +189,9 @@ main button:not(:disabled)::after{animation:autoshine 3.6s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){main button,main button::after{animation:none!important}}
 .tools{display:flex;justify-content:center;gap:.8rem;margin-top:2rem}
 .tool{width:3rem;height:3rem;border-radius:50%!important;padding:0;font-size:1.1rem}
+#find{margin-top:1rem}
+#ftitle{margin:0;font:700 1.4rem/1.8 "El Messiri",serif;color:#f3dfa0}
+#find a{color:#e8c766}
 </style>
 
 
@@ -230,6 +233,7 @@ main button:not(:disabled)::after{animation:autoshine 3.6s ease-in-out infinite}
 <div class="ctrl"><button id="play" disabled aria-label="تشغيل">▶︎</button></div>
 </div>
 <iframe id="spot" hidden title="مشغّل سبوتيفاي" height="152" style="width:100%;border:0;border-radius:12px;margin-top:1.5rem" allow="autoplay; encrypted-media; clipboard-write"></iframe>
+<div id="find"><p id="ftitle"></p></div>
 <p id="quote"></p>
 <div><button class="mini" id="next">حكمة تانية</button> <button class="mini" id="fav">♡ احفظها</button></div>
 <button class="go" id="again" hidden>لف تاني</button>
@@ -296,7 +300,7 @@ x.fillStyle="#082b20";x.beginPath();x.moveTo(827,y+63);x.lineTo(827,y+127);x.lin
 x.fillStyle="#ffffff2e";x.fillRect(210,y+82,540,10);c.barY=y;
 x.fillStyle="#ffffff99";x.font="300 30px Alexandria,sans-serif";if(!video)x.fillText("0:00",715,y+145);x.fillText(times[1].textContent,245,y+145);
 const sg=songs[chosen+"|"+$("preview").dataset.feel];
-if(!audio.getAttribute("src")){x.fillStyle="#f3dfa0";x.fillText(sg&&sg.spotify?sg.title+" - "+chosen:"الأغنية هتنزل قريب",480,y+52)}
+if(!audio.getAttribute("src")||audio.src.includes("apple")){x.fillStyle="#f3dfa0";x.fillText(sg&&sg.title?sg.title+" - "+chosen:"الأغنية هتنزل قريب",480,y+52)}
 y+=190;
 x.fillStyle="#ffffff0f";box(100,y,880,150,36);x.fill();
 draw([quote],fitted,"#f3dfa0",150);y+=80;
@@ -330,7 +334,7 @@ if(song.ended||song.currentTime>=30||current!=="done"){clearInterval(timer);done
 await new Promise(r=>{rec.onstop=r;rec.stop()});song.pause();stream.getTracks().forEach(t=>t.stop());
 return new Blob(parts,{type:MIME.split(";")[0]})}
 $("share").onclick=async()=>{
-const share=$("share"),canVideo=MIME&&audio.getAttribute("src")&&HTMLCanvasElement.prototype.captureStream&&window.AudioContext;
+const share=$("share"),canVideo=MIME&&audio.getAttribute("src")&&!audio.src.includes("apple")&&HTMLCanvasElement.prototype.captureStream&&window.AudioContext;
 share.disabled=true;$("story").hidden=true;audio.pause();
 let ac;
 try{if(canVideo){ac=new AudioContext();ac.resume();const b=await record(ac);if(current==="done"){showStory(b);$("note").textContent=""}}
@@ -360,26 +364,439 @@ const words={"مبسوط":"الفرحة لايقة عليك","زعلان":"زع�
 const lyrics={};
 // اكتب اسم كل أغنية بين علامتي title:""
 const songs={
-"عمرو دياب|مبسوط":{spotify:"3ZTuYuaV1fhdNnuIBuzTYy",title:"نور العين"},
-"عمرو دياب|زعلان":{src:"songs/amr-02.mp3",title:""},
-"عمرو دياب|مشتاق":{spotify:"6TYFcqqQVQPb3YsgfRhvqs",title:"تملي معاك"},
-"عمرو دياب|بتحب":{spotify:"0WcFWvjYOAEFJn1LuvqX7F",title:"قمرين"},
-"عمرو دياب|مكسور":{src:"songs/amr-05.mp3",title:""},
-"عمرو دياب|تايه":{src:"songs/amr-06.mp3",title:""},
-"عمرو دياب|مخنوق":{src:"songs/amr-07.mp3",title:""},
-"عمرو دياب|وحيد":{src:"songs/amr-08.mp3",title:""},
-"عمرو دياب|متفائل":{src:"songs/amr-09.mp3",title:""},
-"عمرو دياب|هادي":{src:"songs/amr-10.mp3",title:""}};
+"عمرو دياب|مبسوط": {
+"spotify": "3ZTuYuaV1fhdNnuIBuzTYy",
+"title": "نور العين"
+},
+"عمرو دياب|زعلان": {
+"title": "حبيبي ولا على باله"
+},
+"عمرو دياب|مشتاق": {
+"spotify": "6TYFcqqQVQPb3YsgfRhvqs",
+"title": "تملي معاك"
+},
+"عمرو دياب|بتحب": {
+"spotify": "0WcFWvjYOAEFJn1LuvqX7F",
+"title": "قمرين"
+},
+"عمرو دياب|مكسور": {
+"title": "أنا عايش"
+},
+"عمرو دياب|تايه": {
+"title": "قصاد عيني"
+},
+"عمرو دياب|مخنوق": {
+"title": "يتعلموا"
+},
+"عمرو دياب|وحيد": {
+"title": "سبت فراغ كبير"
+},
+"عمرو دياب|متفائل": {
+"title": "إنت الحظ"
+},
+"عمرو دياب|هادي": {
+"title": "وياه"
+},
+"محمد منير|مبسوط": {
+"title": "في عشق البنات"
+},
+"محمد منير|زعلان": {
+"title": "حدوتة مصرية"
+},
+"محمد منير|مشتاق": {
+"title": "شجر الليمون"
+},
+"محمد منير|بتحب": {
+"title": "الليلة يا سمرا"
+},
+"محمد منير|مكسور": {
+"title": "شبابيك"
+},
+"محمد منير|تايه": {
+"title": "يونس"
+},
+"محمد منير|مخنوق": {
+"title": "أشكي لمين"
+},
+"محمد منير|وحيد": {
+"title": "قلبي مساكن شعبية"
+},
+"محمد منير|متفائل": {
+"title": "علّي صوتك بالغنا"
+},
+"محمد منير|هادي": {
+"title": "لما النسيم"
+},
+"تامر حسني|مبسوط": {
+"title": "يا بنت الإيه"
+},
+"تامر حسني|زعلان": {
+"title": "كفياك أعذار"
+},
+"تامر حسني|مشتاق": {
+"title": "ارجعلي"
+},
+"تامر حسني|بتحب": {
+"title": "عينيا بتحبك"
+},
+"تامر حسني|مكسور": {
+"title": "كل مرة"
+},
+"تامر حسني|تايه": {
+"title": "ناسيني ليه"
+},
+"تامر حسني|مخنوق": {
+"title": "180 درجة"
+},
+"تامر حسني|وحيد": {
+"title": "أنا ولا عارف"
+},
+"تامر حسني|متفائل": {
+"title": "عمري ابتدا"
+},
+"تامر حسني|هادي": {
+"title": "هي دي"
+},
+"تامر عاشور|مبسوط": {
+"title": "بحبك وخايف"
+},
+"تامر عاشور|زعلان": {
+"title": "خلصانة الحكاية"
+},
+"تامر عاشور|مشتاق": {
+"title": "غيبة الحبايب"
+},
+"تامر عاشور|بتحب": {
+"title": "عشت معاك حكايات"
+},
+"تامر عاشور|مكسور": {
+"title": "مكملناش"
+},
+"تامر عاشور|تايه": {
+"title": "ليه بفكر"
+},
+"تامر عاشور|مخنوق": {
+"title": "هيجيلي موجوع"
+},
+"تامر عاشور|وحيد": {
+"title": "في بالي"
+},
+"تامر عاشور|متفائل": {
+"title": "مكاني الصح"
+},
+"تامر عاشور|هادي": {
+"title": "خليني في حضنك"
+},
+"محمد حماقي|مبسوط": {
+"title": "إنت حبيبي"
+},
+"محمد حماقي|زعلان": {
+"title": "قدام الناس"
+},
+"محمد حماقي|مشتاق": {
+"title": "وافتكرت"
+},
+"محمد حماقي|بتحب": {
+"title": "أحلى حاجة فيكي"
+},
+"محمد حماقي|مكسور": {
+"title": "ما بلاش"
+},
+"محمد حماقي|تايه": {
+"title": "نفسي أبقى جنبه"
+},
+"محمد حماقي|مخنوق": {
+"title": "من قلبي بغني"
+},
+"محمد حماقي|وحيد": {
+"title": "عمره ما يغيب"
+},
+"محمد حماقي|متفائل": {
+"title": "ناويها"
+},
+"محمد حماقي|هادي": {
+"title": "واحدة واحدة"
+},
+"رامي صبري|مبسوط": {
+"title": "يا بختي بيه"
+},
+"رامي صبري|زعلان": {
+"title": "ماسألتنيش"
+},
+"رامي صبري|مشتاق": {
+"title": "لسه باقي عليك"
+},
+"رامي صبري|بتحب": {
+"title": "أنا بحبك إنت"
+},
+"رامي صبري|مكسور": {
+"title": "حياتي مش تمام"
+},
+"رامي صبري|تايه": {
+"title": "سكت ليه"
+},
+"رامي صبري|مخنوق": {
+"title": "مع نفسي"
+},
+"رامي صبري|وحيد": {
+"title": "بحكيلك عن الأيام"
+},
+"رامي صبري|متفائل": {
+"title": "يمكن خير"
+},
+"رامي صبري|هادي": {
+"title": "لو تعرف"
+},
+"شيرين|مبسوط": {
+"title": "آه يا ليل"
+},
+"شيرين|زعلان": {
+"title": "كتر خيري"
+},
+"شيرين|مشتاق": {
+"title": "على بالي"
+},
+"شيرين|بتحب": {
+"title": "حبه جنة"
+},
+"شيرين|مكسور": {
+"title": "جرح تاني"
+},
+"شيرين|تايه": {
+"title": "أنا كتير"
+},
+"شيرين|مخنوق": {
+"title": "الوتر الحساس"
+},
+"شيرين|وحيد": {
+"title": "صبري قليل"
+},
+"شيرين|متفائل": {
+"title": "لازم أعيش"
+},
+"شيرين|هادي": {
+"title": "همس المشاعر"
+},
+"أنغام|مبسوط": {
+"title": "سيدي وصالك"
+},
+"أنغام|زعلان": {
+"title": "هو إنت مين"
+},
+"أنغام|مشتاق": {
+"title": "بحبك وحشتني"
+},
+"أنغام|بتحب": {
+"title": "حالة خاصة جدًا"
+},
+"أنغام|مكسور": {
+"title": "عمري معاك"
+},
+"أنغام|تايه": {
+"title": "يا ريتك فاهمني"
+},
+"أنغام|مخنوق": {
+"title": "أكتبلك تعهد"
+},
+"أنغام|وحيد": {
+"title": "سيبتلي قلبي"
+},
+"أنغام|متفائل": {
+"title": "عرفها بيا"
+},
+"أنغام|هادي": {
+"title": "لوحة باهتة"
+},
+"إليسا|مبسوط": {
+"title": "أسعد واحدة"
+},
+"إليسا|زعلان": {
+"title": "ذنبي أنا"
+},
+"إليسا|مشتاق": {
+"title": "فاتت سنين"
+},
+"إليسا|بتحب": {
+"title": "عبالي حبيبي"
+},
+"إليسا|مكسور": {
+"title": "كرمالك"
+},
+"إليسا|تايه": {
+"title": "أجمل إحساس"
+},
+"إليسا|مخنوق": {
+"title": "تعبت منك"
+},
+"إليسا|وحيد": {
+"title": "عايشالك"
+},
+"إليسا|متفائل": {
+"title": "أحلى دنيا"
+},
+"إليسا|هادي": {
+"title": "حالة حب"
+},
+"كايروكي|مبسوط": {
+"title": "السكة شمال"
+},
+"كايروكي|زعلان": {
+"title": "تلك قضية"
+},
+"كايروكي|مشتاق": {
+"title": "كان لك معايا"
+},
+"كايروكي|بتحب": {
+"title": "ليلى"
+},
+"كايروكي|مكسور": {
+"title": "متوحشنيش"
+},
+"كايروكي|تايه": {
+"title": "كنت فاكر"
+},
+"كايروكي|مخنوق": {
+"title": "إثبت مكانك"
+},
+"كايروكي|وحيد": {
+"title": "وحدي"
+},
+"كايروكي|متفائل": {
+"title": "نقطة بيضا"
+},
+"كايروكي|هادي": {
+"title": "كل حاجة بتعدي"
+}
+};
+const latin={"عمرو دياب":["amr diab"],"محمد منير":["mounir","mohamed mounir","mohamed mounier"],"تامر حسني":["tamer hosny","tamer hosni"],"تامر عاشور":["tamer ashour"],"محمد حماقي":["hamaki"],"رامي صبري":["ramy sabry","rami sabry"],"شيرين":["sherine","shereen","شيرين"],"أنغام":["angham"],"إليسا":["elissa"],"كايروكي":["cairokee"]};
+// لو أغنية مش شغالة: الزق رابطها من يوتيوب أو سبوتيفاي بين علامتي التنصيص
+const links={
+"عمرو دياب|زعلان":"https://open.spotify.com/track/40EdUeDty36I1r7ljIgmY4", // حبيبي ولا على باله
+"عمرو دياب|مكسور":"https://open.spotify.com/track/0dCDNlZIJENBbRCVXVny7d", // أنا عايش
+"عمرو دياب|تايه":"https://open.spotify.com/track/3bISYorQwMHFlDaAhNyWd8", // قصاد عيني
+"عمرو دياب|مخنوق":"https://open.spotify.com/track/7FgBRZYvvEqyRNvnMX8QHE", // يتعلموا
+"عمرو دياب|وحيد":"https://open.spotify.com/track/5DDOaa6maPXjA7Jp9Bvrbw", // سبت فراغ كبير
+"عمرو دياب|متفائل":"https://open.spotify.com/track/5FiLOvbSjR3cnOwaA9jYKy", // إنت الحظ
+"عمرو دياب|هادي":"https://open.spotify.com/track/7My69FnYt5TlsC3iWvnynm", // وياه
+"محمد منير|مبسوط":"https://open.spotify.com/track/6NmGlzeBRAUTs3FIXgXlO6", // في عشق البنات
+"محمد منير|زعلان":"https://open.spotify.com/track/28MMlGC1UNvqyy8jpa4TGk", // حدوتة مصرية
+"محمد منير|مشتاق":"https://open.spotify.com/track/1pKzztd71swa64pMOG02gj", // شجر الليمون
+"محمد منير|بتحب":"https://open.spotify.com/track/6MtUCbmvqHnusbe41HW8uU", // الليلة يا سمرا
+"محمد منير|مكسور":"https://open.spotify.com/track/43DZbRgqTkeYXtwN5hC15O", // شبابيك
+"محمد منير|تايه":"https://open.spotify.com/track/6e98eEVu6WfUFl1oF32Mf2", // يونس
+"محمد منير|مخنوق":"https://open.spotify.com/track/4YfhdLfEnrW5cZOiKaKXX4", // أشكي لمين
+"محمد منير|وحيد":"https://open.spotify.com/track/6zplZF5kU12FI3oebLsKWK", // قلبي مساكن شعبية
+"محمد منير|متفائل":"https://open.spotify.com/track/4d3nC4j8E8z2zszTyzV6Uu", // علّي صوتك بالغنا
+"محمد منير|هادي":"https://open.spotify.com/track/4XdyYd8Vu0eanw6noI5q2l", // لما النسيم
+"تامر حسني|مبسوط":"https://open.spotify.com/track/2hbryr7KSCa7IlIerSJ51I", // يا بنت الإيه
+"تامر حسني|زعلان":"https://open.spotify.com/track/1NepYajxXReQ2Sf21OI5wp", // كفياك أعذار
+"تامر حسني|مشتاق":"https://open.spotify.com/track/7fhtTFiFHbssNu77aD1ttG", // ارجعلي
+"تامر حسني|بتحب":"https://open.spotify.com/track/3nOln6pDeWOGGeDgIcu2GY", // عينيا بتحبك
+"تامر حسني|مكسور":"https://open.spotify.com/track/1U1ptAKqbgLDxdqsxAktm7", // كل مرة
+"تامر حسني|تايه":"https://open.spotify.com/track/60pRQamxtl7W30qPKrtrH6", // ناسيني ليه
+"تامر حسني|مخنوق":"https://open.spotify.com/track/3q18UGbW8o5KvAPt4nbeIB", // 180 درجة
+"تامر حسني|وحيد":"https://open.spotify.com/track/4cH7FzKmEoqI5HgV97ou7L", // أنا ولا عارف
+"تامر حسني|متفائل":"https://open.spotify.com/track/3tfXV7yyPVsZCL47aNxTT1", // عمري ابتدا
+"تامر حسني|هادي":"https://open.spotify.com/track/1Kvt6gi9CT87DK1YqkrHsQ", // هي دي
+"تامر عاشور|مبسوط":"https://open.spotify.com/track/5QUsDMbLJc8b4h4gNXIyxr", // بحبك وخايف
+"تامر عاشور|زعلان":"https://open.spotify.com/track/25cPWEtDG06wBcMtAf7qzC", // خلصانة الحكاية
+"تامر عاشور|مشتاق":"https://open.spotify.com/track/12PmfaF3ubVoSbhSH11tSk", // غيبة الحبايب
+"تامر عاشور|بتحب":"https://open.spotify.com/track/3Yea5LZo4FIuaW9Uxbx4Bv", // عشت معاك حكايات
+"تامر عاشور|مكسور":"https://open.spotify.com/track/4lucJlc3qNb45s1WjEVDJ8", // مكملناش
+"تامر عاشور|تايه":"https://open.spotify.com/track/32ywnN6047ajU1Uj5QOupL", // ليه بفكر
+"تامر عاشور|مخنوق":"https://open.spotify.com/track/2Heqj9jtxarmecKxycGSWn", // هيجيلي موجوع
+"تامر عاشور|وحيد":"https://open.spotify.com/track/42ThBUObiA6lzZU9RplJ6M", // في بالي
+"تامر عاشور|متفائل":"https://open.spotify.com/track/1YepKl67zN5hAVICSEWCyd", // مكاني الصح
+"تامر عاشور|هادي":"https://open.spotify.com/track/18fNSOREqWlzD2Qpc10T7E", // خليني في حضنك
+"محمد حماقي|مبسوط":"https://open.spotify.com/track/4eYRexLLZCx9SWV23oNaKP", // إنت حبيبي
+"محمد حماقي|زعلان":"https://open.spotify.com/track/05gRMrxEVBKttVYVkEzJaI", // قدام الناس
+"محمد حماقي|مشتاق":"https://open.spotify.com/track/2ZYxLGcohgsKpor8pGMc0o", // وافتكرت
+"محمد حماقي|بتحب":"https://open.spotify.com/track/06uo1USMfngzC6C7RB9SXb", // أحلى حاجة فيكي
+"محمد حماقي|مكسور":"https://open.spotify.com/track/6T7BnjLw6SixBVpxhZFHwQ", // ما بلاش
+"محمد حماقي|تايه":"https://open.spotify.com/track/7qKH1hShMW7zPQM7ZiJQSq", // نفسي أبقى جنبه
+"محمد حماقي|مخنوق":"https://open.spotify.com/track/24c4OGWChWvCmXVyW2pXb6", // من قلبي بغني
+"محمد حماقي|وحيد":"https://open.spotify.com/track/4T5zmFfFtsEQCpcc6UlcgT", // عمره ما يغيب
+"محمد حماقي|متفائل":"https://open.spotify.com/track/3sBBd0RtltIiDZnsoWHYzf", // ناويها
+"محمد حماقي|هادي":"https://open.spotify.com/track/2yxWfaxD7N4PQoQ97krBoQ", // واحدة واحدة
+"رامي صبري|مبسوط":"https://open.spotify.com/track/1RseoKHI9gtYtI9AjbxSRj", // يا بختي بيه
+"رامي صبري|زعلان":"https://open.spotify.com/track/2GHtmNtD7iGZ3Owid2c57O", // ماسألتنيش
+"رامي صبري|مشتاق":"https://open.spotify.com/track/7tRxTTJa70GYfZxZKaJpPX", // لسه باقي عليك
+"رامي صبري|بتحب":"https://open.spotify.com/track/06ZcvZxlFIVDf5wQFUA99s", // أنا بحبك إنت
+"رامي صبري|مكسور":"https://open.spotify.com/track/5P1lXXSESjRau7dg9l6egg", // حياتي مش تمام
+"رامي صبري|تايه":"https://open.spotify.com/track/50a2GGMcmDCMKTo73OppNW", // سكت ليه
+"رامي صبري|مخنوق":"https://open.spotify.com/track/2hXAc5JXqSCiJ73mQuhWEa", // مع نفسي
+"رامي صبري|وحيد":"https://open.spotify.com/track/0LBdR8Oub0hKQSuW9KEfvt", // بحكيلك عن الأيام
+"رامي صبري|متفائل":"https://open.spotify.com/track/6c2y4p9bcKdKxlHgylU7TH", // يمكن خير
+"رامي صبري|هادي":"https://open.spotify.com/track/77ZOB2eqNN47xcnNQ08Fws", // لو تعرف
+"شيرين|مبسوط":"https://open.spotify.com/track/0SnJfQjlOqpHFnaSPnSlWT", // آه يا ليل
+"شيرين|زعلان":"https://open.spotify.com/track/20grzfgflVP7Qmy8O72MWE", // كتر خيري
+"شيرين|مشتاق":"https://open.spotify.com/track/05nDuLXu5ejNOM05LNbS8a", // على بالي
+"شيرين|بتحب":"https://open.spotify.com/track/2QK9spxKFUWe7zeirPHf5O", // حبه جنة
+"شيرين|مكسور":"https://open.spotify.com/track/41bF09RmeV3rQXMECkGZzM", // جرح تاني
+"شيرين|تايه":"https://open.spotify.com/track/0iJR8SaVAJhiS3L0ns2wIs", // أنا كتير
+"شيرين|مخنوق":"https://open.spotify.com/track/63Gl4Wqr98iJnWoNGFOQjr", // الوتر الحساس
+"شيرين|وحيد":"https://open.spotify.com/track/7qLXBcYW78is9LygQBziAU", // صبري قليل
+"شيرين|متفائل":"https://open.spotify.com/track/4HGvKfmYjjfjqLfUcCmelY", // لازم أعيش
+"شيرين|هادي":"https://open.spotify.com/track/7tcCZMLo0OoIrh6QyzuaOv", // همس المشاعر
+"أنغام|مبسوط":"https://open.spotify.com/track/5cV4VJEn6EeMbPYA1mwydl", // سيدي وصالك
+"أنغام|زعلان":"https://open.spotify.com/track/1qGEGcxFCJ0LhBCBSeZmqO", // هو إنت مين
+"أنغام|مشتاق":"https://open.spotify.com/track/5r9sPrnkQww9LtllbAVuoJ", // بحبك وحشتني
+"أنغام|بتحب":"https://open.spotify.com/track/6OqfiUlEkluJQ65T2F7BQ9", // حالة خاصة جدًا
+"أنغام|مكسور":"https://open.spotify.com/track/643EK8X3hzx4PhEQW8zxKL", // عمري معاك
+"أنغام|تايه":"https://open.spotify.com/track/5bnenicPtS79VtpSNqcw1F", // يا ريتك فاهمني
+"أنغام|مخنوق":"https://open.spotify.com/track/5HGnXaIWkMFUIcCFrwi9Rv", // أكتبلك تعهد
+"أنغام|وحيد":"https://open.spotify.com/track/4737Q6tMY1c8uSxNHMVQO7", // سيبتلي قلبي
+"أنغام|متفائل":"https://open.spotify.com/track/0TWX69pESZBvuhIBHY6SAC", // عرفها بيا
+"أنغام|هادي":"https://open.spotify.com/track/4qzZfVfmn8eSIRjHANyacT", // لوحة باهتة
+"إليسا|مبسوط":"https://open.spotify.com/track/2XHo3q3FXZxd0jxMlFGid1", // أسعد واحدة
+"إليسا|زعلان":"https://open.spotify.com/track/00ggoHiNTSCoO2Mt9V7HIv", // ذنبي أنا
+"إليسا|مشتاق":"https://open.spotify.com/track/4gXtBDCWdyktOp7FSuTRRD", // فاتت سنين
+"إليسا|بتحب":"https://open.spotify.com/track/1TfpvCfZPDgOkG1TzycJoi", // عبالي حبيبي
+"إليسا|مكسور":"https://open.spotify.com/track/1I7lp5dOP8TdjYkCzqBi1y", // كرمالك
+"إليسا|تايه":"https://open.spotify.com/track/2VHp98YYcFKrAy09IaiXN2", // أجمل إحساس
+"إليسا|مخنوق":"https://open.spotify.com/track/1ueYlkjJ0u1HNEJZAJTWv1", // تعبت منك
+"إليسا|وحيد":"https://open.spotify.com/track/6wE5bUgyErJTzGBqqbjdGo", // عايشالك
+"إليسا|متفائل":"https://open.spotify.com/track/7nWxmnhzgfeip4o1BLAsYz", // أحلى دنيا
+"إليسا|هادي":"https://open.spotify.com/track/7Mzolpxk1Wrh9lvKvHMbVj", // حالة حب
+"كايروكي|مبسوط":"https://open.spotify.com/track/30hS7dpVZbODLNVrzweqqx", // السكة شمال
+"كايروكي|زعلان":"https://open.spotify.com/track/5T8lBGbV2vH3CzrnJxPa7K", // تلك قضية
+"كايروكي|مشتاق":"https://open.spotify.com/track/6Ggt0UQU8wbV9cq0PjzDgx", // كان لك معايا
+"كايروكي|بتحب":"https://open.spotify.com/track/5JtRiVuQRKqoEfueP1FVvU", // ليلى
+"كايروكي|مكسور":"https://open.spotify.com/track/0Bfr92yPEr9KocUpWP8xmh", // متوحشنيش
+"كايروكي|تايه":"https://open.spotify.com/track/2B0mg4N25kLBlyOgWmqcvv", // كنت فاكر
+"كايروكي|مخنوق":"https://open.spotify.com/track/6vm4gcyikbR2fQSeKCzHLB", // إثبت مكانك
+"كايروكي|وحيد":"https://open.spotify.com/track/1OwzQclT2f3H8LoHmIG0eE", // وحدي
+"كايروكي|متفائل":"https://open.spotify.com/track/67C8BmjnChmrO3cO09W6cz", // نقطة بيضا
+"كايروكي|هادي":"https://open.spotify.com/track/2WhcyMC8HW56vaKInimNhc", // كل حاجة بتعدي
+};
+const embed=u=>{let m=u.match(/spotify\.com\/(?:intl-\w+\/)?track\/(\w+)/);if(m)return"https://open.spotify.com/embed/track/"+m[1];
+m=u.match(/(?:youtu\.be\/|[?&]v=|shorts\/)([\w-]{11})/);return m?"https://www.youtube.com/embed/"+m[1]:""};
+const norm=s=>s.toLowerCase().replace(/[\u064B-\u0652]/g,"").replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه");
+let req=0;
+function preview(key){const id=++req,[who]=key.split("|"),t=songs[key],names=[who,...latin[who]].map(norm);
+const terms=[t.title+" "+who,t.title+" "+latin[who][0],t.title];
+const search=term=>new Promise(ok=>{const cb="itunes"+Date.now()+Math.floor(Math.random()*1e6),s=document.createElement("script");
+const end=list=>{clearTimeout(timer);window[cb]=()=>{};s.remove();ok(list)},timer=setTimeout(()=>end([]),6000);
+window[cb]=d=>end(d.results||[]);s.onerror=()=>end([]);
+s.src="https://itunes.apple.com/search?country=eg&media=music&entity=song&limit=25&term="+encodeURIComponent(term)+"&callback="+cb;
+document.body.append(s)});
+(async()=>{let r,other;
+for(const term of terms){const mine=(await search(term)).filter(x=>x.previewUrl&&names.some(n=>norm(x.artistName).includes(n)));
+if(id!==req)return;r=mine.find(x=>norm(x.trackName).includes(norm(t.title)));if(r)break;other=other||mine[0]}
+r=r||other;
+if(!r){document.querySelector(".player").hidden=true;$("song").textContent="";$("ftitle").textContent="«"+t.title+"» مش متاحة دلوقتي";return}
+audio.src=r.previewUrl;audio.load();play.disabled=false;$("song").textContent="مقطع 30 ثانية من Apple Music";$("ftitle").textContent="«"+r.trackName+"»";
+if(current==="done"&&!spinning)audio.play().catch(()=>{})})()}
 const audio=$("audio"),play=$("play"),bar=document.querySelector(".bar"),times=document.querySelectorAll(".time span");
 const clock=t=>Math.floor(t/60)+":"+String(Math.floor(t%60)).padStart(2,"0");
 function progress(){const d=audio.duration;times[0].textContent=clock(audio.currentTime);
 bar.style.background=d?"linear-gradient(to left,#e8c766 "+audio.currentTime/d*100+"%,#ffffff26 0)":""}
 function state(){const on=!audio.paused;play.textContent=on?"⏸︎":"▶︎";play.setAttribute("aria-label",on?"إيقاف":"تشغيل");document.querySelector(".player").classList.toggle("on",on)}
 function loadSong(key){const t=songs[key];audio.pause();
-const sp=t&&t.spotify;$("spot").hidden=!sp;document.querySelector(".player").hidden=!!sp;$("spot").src=sp?"https://open.spotify.com/embed/track/"+sp:"about:blank";
+const own_=t&&links[key]?embed(links[key]):"";const sp=own_||(t&&t.spotify?"https://open.spotify.com/embed/track/"+t.spotify:"");$("spot").height=own_.includes("youtube")?220:152;$("spot").hidden=!sp;document.querySelector(".player").hidden=!(t&&t.src);const k=key.split("|"),find=t?encodeURIComponent(t.title+" "+k[0]):"";$("find").hidden=!t;$("ftitle").textContent=t?"«"+t.title+"»":"";$("spot").src=sp||"about:blank";
 if(t&&t.src)audio.src=t.src;else audio.removeAttribute("src");
-audio.load();play.disabled=!t;times[1].textContent="--:--";progress();state();
-$("song").textContent=t?"":"الأغنية هتنزل قريب"}
+audio.load();play.disabled=!(t&&t.src);++req;times[1].textContent="--:--";progress();state();
+$("song").textContent=t?"":"الأغنية هتنزل قريب";if(t&&!sp&&!t.src){document.querySelector(".player").hidden=false;$("song").textContent="بنحمّل الأغنية…";preview(key)}}
 play.onclick=()=>{if(audio.paused)audio.play().catch(()=>{$("song").textContent="تعذّر تشغيل الملف"});else audio.pause()};
 audio.onplay=audio.onpause=state;audio.ontimeupdate=progress;
 audio.onloadedmetadata=()=>{times[1].textContent=clock(audio.duration)};
